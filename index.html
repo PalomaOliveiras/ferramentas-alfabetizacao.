@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Construtor de Sílabas — Alfabetização</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+    .cartao-dica {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .icone { font-size: 3rem; line-height: 1.2; }
+    .dica { margin: 8px 0 0; font-size: 1rem; color: #374151; }
+    .slots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .slot {
+      min-width: 84px;
+      height: 56px;
+      border: 2px dashed #9ca3af;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: #ffffff;
+    }
+    .slot.preenchido {
+      border-style: solid;
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .opcoes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .silaba-btn {
+      padding: 14px 8px;
+      font-size: 1.25rem;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .silaba-btn:hover:not(:disabled) { background: #d1d5db; }
+    .silaba-btn:disabled { opacity: 0.4; cursor: default; }
+    .mensagem {
+      min-height: 24px;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .sucesso { color: #15803d; }
+    .erro { color: #b91c1c; }
+    .aviso { color: #b45309; }
+    .acoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-acao {
+      padding: 12px;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: #2563eb;
+    }
+    .btn-secundario { background: #6b7280; }
+    .btn-proxima { background: #0f766e; grid-column: span 2; }
+    .btn-imprimir {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: #111827;
+      border: 1.5px solid #111827;
+    }
+    .ficha-impressao { display: none; }
+    @media print {
+      body { background: #ffffff; padding: 0; display: block; }
+      .app { display: none; }
+      .ficha-impressao {
+        display: block;
+        color: #000000;
+        padding: 16px;
+        font-size: 14px;
+      }
+      .ficha-impressao h2 { margin-top: 0; }
+      .item-ficha {
+        border: 1px solid #000000;
+        padding: 12px;
+        margin-bottom: 10px;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Construtor de Sílabas</h1>
+    <div class="topo">
+      <span id="progresso"></span>
+      <span id="placar"></span>
+    </div>
+
+    <section class="cartao-dica">
+      <div class="icone" id="icone" aria-hidden="true"></div>
+      <p class="dica" id="dica"></p>
+    </section>
+
+    <section class="slots" id="slots" aria-label="Sílabas escolhidas"></section>
+    <section class="opcoes" id="opcoes" aria-label="Opções de sílabas"></section>
+
+    <p class="mensagem" id="mensagem" aria-live="polite"></p>
+
+    <div class="acoes">
+      <button type="button" class="btn-acao btn-secundario" id="btn-limpar">Limpar</button>
+      <button type="button" class="btn-acao" id="btn-verificar">Verificar</button>
+      <button type="button" class="btn-acao btn-proxima" id="btn-proxima">Próxima palavra</button>
+    </div>
+    <button type="button" class="btn-imprimir" id="btn-imprimir">Imprimir ficha (preto e branco)</button>
+  </main>
+
+  <section class="ficha-impressao" id="ficha-impressao"></section>
+
+  <script>
+    const palavras = [
+      { palavra: "BOLA", silabas: ["BO", "LA"], icone: "⚽", dica: "Brinquedo redondo." },
+      { palavra: "CASA", silabas: ["CA", "SA"], icone: "🏠", dica: "Lugar onde moramos." },
+      { palavra: "GATO", silabas: ["GA", "TO"], icone: "🐱", dica: "Animal que mia." },
+      { palavra: "PATO", silabas: ["PA", "TO"], icone: "🦆", dica: "Ave que nada." },
+      { palavra: "DADO", silabas: ["DA", "DO"], icone: "🎲", dica: "Usado em jogos." },
+      { palavra: "MALA", silabas: ["MA", "LA"], icone: "🧳", dica: "Usada em viagens." },
+      { palavra: "SAPO", silabas: ["SA", "PO"], icone: "🐸", dica: "Animal que pula." },
+      { palavra: "FADA", silabas: ["FA", "DA"], icone: "🧚", dica: "Personagem de histórias." }
+    ];
+
+    const distratores = ["BE", "BI", "BU", "CO", "DE", "FA", "FE", "LA", "LE", "LO", "MA", "ME", "NA", "PA", "PE", "PO", "SE", "TA", "TE", "TO", "VA"];
+
+    let indiceAtual = 0;
+    let acertos = 0;
+    let acertouAtual = false;
+    let selecionadas = [];
+    let opcoesAtuais = [];
+
+    function embaralhar(lista) {
+      const copia = [...lista];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function carregarPalavra() {
+      const item = palavras[indiceAtual];
+      selecionadas = [];
+      acertouAtual = false;
+
+      document.getElementById("progresso").textContent = `Palavra ${indiceAtual + 1} de ${palavras.length}`;
+      document.getElementById("icone").textContent = item.icone;
+      document.getElementById("dica").textContent = item.dica;
+      document.getElementById("mensagem").textContent = "";
+      document.getElementById("mensagem").className = "mensagem";
+
+      const extras = embaralhar(distratores.filter(s => !item.silabas.includes(s))).slice(0, 4);
+      opcoesAtuais = embaralhar([...item.silabas, ...extras]);
+      renderizar();
+    }
+
+    function renderizar() {
+      const item = palavras[indiceAtual];
+      const slotsEl = document.getElementById("slots");
+      slotsEl.innerHTML = "";
+
+      for (let i = 0; i < item.silabas.length; i++) {
+        const slot = document.createElement("div");
+        slot.className = "slot" + (selecionadas[i] ? " preenchido" : "");
+        slot.textContent = selecionadas[i] ? selecionadas[i].texto : "___";
+        slotsEl.appendChild(slot);
+      }
+
+      const opcoesEl = document.getElementById("opcoes");
+      opcoesEl.innerHTML = "";
+
+      const indicesUsados = new Set(selecionadas.map(s => s.idxBotao));
+      opcoesAtuais.forEach((silaba, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "silaba-btn";
+        btn.textContent = silaba;
+        btn.disabled = indicesUsados.has(idx) || acertouAtual;
+        btn.addEventListener("click", () => selecionarSilaba(silaba, idx));
+        opcoesEl.appendChild(btn);
+      });
+
+      document.getElementById("placar").textContent = `Acertos: ${acertos}`;
+    }
+
+    function selecionarSilaba(texto, idxBotao) {
+      const item = palavras[indiceAtual];
+      if (acertouAtual || selecionadas.length >= item.silabas.length) return;
+      selecionadas.push({ texto, idxBotao });
+      renderizar();
+    }
+
+    function limparSelecao() {
+      if (acertouAtual) return;
+      selecionadas = [];
+      document.getElementById("mensagem").textContent = "";
+      document.getElementById("mensagem").className = "mensagem";
+      renderizar();
+    }
+
+    function verificarPalavra() {
+      const item = palavras[indiceAtual];
+      const msg = document.getElementById("mensagem");
+
+      if (selecionadas.length < item.silabas.length) {
+        msg.textContent = "Escolha todas as sílabas antes de verificar.";
+        msg.className = "mensagem aviso";
+        return;
+      }
+
+      const formada = selecionadas.map(s => s.texto).join("");
+      if (formada === item.palavra) {
+        if (!acertouAtual) {
+          acertos += 1;
+          acertouAtual = true;
+        }
+        msg.textContent = `Muito bem! Você formou ${item.palavra}.`;
+        msg.className = "mensagem sucesso";
+        renderizar();
+      } else {
+        msg.textContent = "Quase lá! Tente organizar as sílabas novamente.";
+        msg.className = "mensagem erro";
+      }
+    }
+
+    function proximaPalavra() {
+      indiceAtual = (indiceAtual + 1) % palavras.length;
+      carregarPalavra();
+    }
+
+    function prepararImpressao() {
+      const area = document.getElementById("ficha-impressao");
+      const linhas = palavras.map((item, i) => {
+        const extras = embaralhar(distratores.filter(s => !item.silabas.includes(s))).slice(0, 2);
+        const banco = embaralhar([...item.silabas, ...extras]).join("  ·  ");
+        return `<div class="item-ficha"><strong>${i + 1}.</strong> ${item.dica}<br>Sílabas: ${banco}<br>Palavra formada: ______________________</div>`;
+      }).join("");
+      area.innerHTML =
+        "<h2>Ficha de Alfabetização — Formação de Palavras</h2>" +
+        "<p>Nome: ____________________________________ &nbsp; Data: ____/____/______</p>" +
+        linhas;
+      window.print();
+    }
+
+    document.getElementById("btn-limpar").addEventListener("click", limparSelecao);
+    document.getElementById("btn-verificar").addEventListener("click", verificarPalavra);
+    document.getElementById("btn-proxima").addEventListener("click", proximaPalavra);
+    document.getElementById("btn-imprimir").addEventListener("click", prepararImpressao);
+
+    carregarPalavra();
+  </script>
+</body>
+</html>
